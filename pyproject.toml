@@ -8,7 +8,6 @@ dynamic = ["version"]
 description = "Simple riskengine for portfolio optimization"
 readme = "README.md"
 requires-python = ">=3.11"
-# Private :: Do Not Upload (prevents rhiza_release.yml from publishing to PyPI)
 # List of core dependencies required for the package to function
 dependencies = [
     "clarabel>=0.11.1",    # Conic interior-point solver (replaces cvxpy-base)
