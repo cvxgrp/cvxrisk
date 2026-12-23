@@ -41,7 +41,7 @@ Example:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 import clarabel
 import numpy as np
@@ -145,6 +145,9 @@ class FactorModel(Model):
         Caught: Too many factors
 
     """
+
+    supports_factor_exposure: ClassVar[bool] = True
+    """The model reports its factor exposures through ``y``."""
 
     assets: int = 0
     """Maximum number of assets in the portfolio."""

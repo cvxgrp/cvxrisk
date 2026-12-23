@@ -269,3 +269,10 @@ def test_unexpected_kwargs_rejected():
         minrisk_problem(model, Variable(3), Y=Variable(2))
     with pytest.raises(TypeError, match="y must be a Variable, got ndarray"):
         minrisk_problem(model, Variable(3), y=np.zeros(2))
+
+
+@pytest.mark.parametrize("model", [SampleCovariance(num=3), CVar(alpha=0.5, n=10, m=3)], ids=["sample", "cvar"])
+def test_factor_exposure_rejected_without_factors(model):
+    """``y`` must raise for a model that would leave it empty."""
+    with pytest.raises(TypeError, match=f"y requires a risk model with factor exposures.*got {type(model).__name__}"):
+        minrisk_problem(model, Variable(3), y=Variable(2))

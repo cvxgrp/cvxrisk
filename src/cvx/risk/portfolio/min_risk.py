@@ -36,7 +36,7 @@ Example:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
 import numpy as np
 
@@ -49,6 +49,8 @@ LinearConstraint = tuple[np.ndarray, float | None, float | None]
 
 class _SolvableModel(Protocol):
     """Protocol for risk models that support direct Clarabel solving."""
+
+    supports_factor_exposure: ClassVar[bool]
 
     def solve_minrisk(
         self,
@@ -114,8 +116,9 @@ class MinRiskProblem:
         """Validate the constraints and kwargs, and store the optional y Variable.
 
         Raises:
-            TypeError: If kwargs holds any key other than ``y``, or ``y`` is not
-                a :class:`~cvx.core.variable.Variable`.
+            TypeError: If kwargs holds any key other than ``y``, ``y`` is not
+                a :class:`~cvx.core.variable.Variable`, or the risk model has
+                no factor exposures to report through ``y``.
             ValueError: If a constraint's coefficient vector does not have
                 length ``weights.n``.
 
@@ -128,6 +131,12 @@ class MinRiskProblem:
             y = self._kwargs["y"]
             if not isinstance(y, Variable):
                 msg = f"y must be a Variable, got {type(y).__name__}"
+                raise TypeError(msg)
+            if not self.riskmodel.supports_factor_exposure:
+                msg = (
+                    "y requires a risk model with factor exposures, such as FactorModel; "
+                    f"got {type(self.riskmodel).__name__}"
+                )
                 raise TypeError(msg)
             self._y_var = y
 
@@ -231,15 +240,17 @@ def minrisk_problem(
             For an equality constraint use ``lb == ub``.
         **kwargs: Additional keyword arguments. For :class:`~cvx.risk.factor.FactorModel`,
             pass ``y=Variable(k)`` to expose the factor-exposure solution.
-            Any other keyword is rejected.
+            Any other keyword is rejected, and so is ``y`` for a risk model
+            without factor exposures.
 
     Returns:
         A :class:`MinRiskProblem` object. Call :meth:`MinRiskProblem.solve` to
         solve it and populate ``weights.value``.
 
     Raises:
-        TypeError: If an unexpected keyword is passed, or ``y`` is not a
-            :class:`~cvx.core.variable.Variable`.
+        TypeError: If an unexpected keyword is passed, ``y`` is not a
+            :class:`~cvx.core.variable.Variable`, or ``y`` is passed with a risk
+            model that has no factor exposures.
         ValueError: If a constraint's coefficient vector does not have length
             ``weights.n``.
 
