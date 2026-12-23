@@ -30,7 +30,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
@@ -75,6 +75,9 @@ class Model(ABC):
         True
 
     """
+
+    supports_factor_exposure: ClassVar[bool] = False
+    """Whether the model can report factor exposures through ``y``."""
 
     parameter: dict[str, Parameter] = field(default_factory=dict)
     """Dictionary of named parameters."""
