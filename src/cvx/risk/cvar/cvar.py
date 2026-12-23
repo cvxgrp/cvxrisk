@@ -39,7 +39,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-import clarabel
 import numpy as np
 from scipy import sparse
 
@@ -309,14 +308,14 @@ class CVar(Model):
             [sparse.csr_matrix(-R_n), sparse.csr_matrix(-np.ones((T, 1))), -sparse.identity(T, format="csr")],
             format="csr",
         )
-        builder.add(a_cvar, R_n @ base, clarabel.NonnegativeConeT(T))
+        builder.add_nonneg(a_cvar, R_n @ base)
 
         # u >= 0
         a_u = sparse.hstack(
             [sparse.csr_matrix((T, n + 1)), -sparse.identity(T, format="csr")],
             format="csr",
         )
-        builder.add(a_u, np.zeros(T), clarabel.NonnegativeConeT(T))
+        builder.add_nonneg(a_u, np.zeros(T))
 
         builder.add_sum_constraint(w_cols)
         builder.add_variable_bounds(w_cols, lb_w[:n], ub_w[:n])

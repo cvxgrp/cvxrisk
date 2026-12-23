@@ -7,7 +7,8 @@ The package is a deliberate two-layer design:
 - ``cvx.risk`` is the domain layer built on top of ``cvx.core``.
 
 These tests machine-enforce that direction so a future edit cannot silently
-introduce an upward ``core -> risk`` import or an import cycle. They parse the
+introduce an upward ``core -> risk`` import or an import cycle. They also keep the
+Clarabel solver behind the cone-program builder in ``cvx.core``. They parse the
 AST of every first-party module under ``src/cvx`` and therefore run without
 importing the heavy solver dependencies.
 """
@@ -99,6 +100,23 @@ def test_core_never_imports_risk() -> None:
         if source.startswith("cvx.core") and any(t.startswith("cvx.risk") for t in targets)
     }
     assert not violations, f"Upward core -> risk imports (layering violation): {violations}"
+
+
+def _imported_packages(path: Path) -> set[str]:
+    """Top-level names of every absolute import in ``path``, including inside functions."""
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.partition(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and not node.level:
+            names.add((node.module or "").partition(".")[0])
+    return names
+
+
+def test_risk_never_imports_clarabel() -> None:
+    """Only ``cvx.core`` may import the solver; the risk models go through the builder."""
+    importers = {name for name, path in _first_party_modules().items() if "clarabel" in _imported_packages(path)}
+    assert importers == {"cvx.core.conic"}
 
 
 def test_import_graph_is_acyclic() -> None:
