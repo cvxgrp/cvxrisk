@@ -83,7 +83,7 @@ every task the pinned CLI knows, plus anything `local.mk` adds.
 - `make security` — the bandit scan
 - `make license` — fail on GPL/LGPL/AGPL
 - `make rhiza-test` — the rhiza repository checks, from the `pytest-rhiza` version
-  pinned by `pytest_rhiza` in `[tool.rhiza-task]`
+  that rhiza-task pins by default
 - `make all` — everything above, in CI's order
 
 `make benchmark` runs `tests/benchmarks/` and needs the `benchmark` group:
@@ -96,9 +96,8 @@ drives a mutmut 2.x CLI that mutmut 3 removed.
 
 ## Conventions
 
-- The coverage gate is rhiza-task's default of 90%, not 100% — `[tool.rhiza-task]`
-  deliberately leaves `coverage_fail_under` unset. Raise it there, not in
-  `[tool.coverage.report]`, which the CLI outranks.
+- The coverage gate is 100%, set by `coverage_fail_under` in `[tool.rhiza-task]`
+  rather than in `[tool.coverage.report]`, which the CLI outranks.
 - `pytest.ini` runs with `--doctest-modules`, so a docstring example in `src/` is
   a test: keep them runnable.
 - The per-test timeout is 60s (`pytest-timeout`). A test that needs longer is a
