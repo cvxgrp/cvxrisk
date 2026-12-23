@@ -35,7 +35,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-import clarabel
 import numpy as np
 from cvx.linalg import cholesky, norm
 
@@ -246,7 +245,7 @@ class SampleCovariance(Model):
         a_soc[1:, w_cols] = -chol
         b_soc = np.zeros(n + 1)
         b_soc[1:] = -chol @ base
-        builder.add(a_soc, b_soc, clarabel.SecondOrderConeT(n + 1))
+        builder.add_soc(a_soc, b_soc)
 
         builder.add_sum_constraint(w_cols)
         builder.add_variable_bounds(w_cols, lb, ub)

@@ -18,11 +18,10 @@ invoking the solver.
 Example:
     Minimize x subject to x >= 1:
 
-    >>> import clarabel
     >>> import numpy as np
     >>> from cvx.core import ConeProgramBuilder
     >>> builder = ConeProgramBuilder(n_vars=1)
-    >>> builder.add(np.array([[-1.0]]), np.array([-1.0]), clarabel.NonnegativeConeT(1))
+    >>> builder.add_nonneg(np.array([[-1.0]]), np.array([-1.0]))
     >>> solution, status = builder.solve(q=np.array([1.0]))
     >>> status
     'Solved'
@@ -94,6 +93,38 @@ class ConeProgramBuilder:
         self._a_blocks.append(sparse.csr_matrix(a_block))
         self._b_blocks.append(b_block)
         self._cones.append(cone)
+
+    def add_soc(self, a_block: np.ndarray | sparse.spmatrix, b_block: np.ndarray) -> None:
+        """Append ``a_block @ x + s = b_block`` with ``s`` in the second-order cone.
+
+        The first row is the bound: ``s[0] >= ||s[1:]||_2``.
+
+        Args:
+            a_block: Constraint matrix block of shape ``(rows, n_vars)``.
+            b_block: Right-hand side vector of length ``rows``.
+
+        """
+        self.add(a_block, b_block, clarabel.SecondOrderConeT(len(b_block)))
+
+    def add_nonneg(self, a_block: np.ndarray | sparse.spmatrix, b_block: np.ndarray) -> None:
+        """Append the elementwise inequality ``a_block @ x <= b_block``.
+
+        Args:
+            a_block: Constraint matrix block of shape ``(rows, n_vars)``.
+            b_block: Right-hand side vector of length ``rows``.
+
+        """
+        self.add(a_block, b_block, clarabel.NonnegativeConeT(len(b_block)))
+
+    def add_zero(self, a_block: np.ndarray | sparse.spmatrix, b_block: np.ndarray) -> None:
+        """Append the equality ``a_block @ x = b_block``.
+
+        Args:
+            a_block: Constraint matrix block of shape ``(rows, n_vars)``.
+            b_block: Right-hand side vector of length ``rows``.
+
+        """
+        self.add(a_block, b_block, clarabel.ZeroConeT(len(b_block)))
 
     def add_sum_constraint(self, cols: slice, total: float = 1.0) -> None:
         """Constrain the variables selected by ``cols`` to sum to ``total``.

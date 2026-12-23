@@ -43,7 +43,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-import clarabel
 import numpy as np
 from cvx.linalg import cholesky, norm
 from scipy import sparse
@@ -387,7 +386,7 @@ class FactorModel(Model):
         b_soc = np.zeros(soc_size)
         b_soc[1 : 1 + k] = -chol @ (exposure @ base)
         b_soc[1 + k :] = -idio * base
-        builder.add(a_soc, b_soc, clarabel.SecondOrderConeT(soc_size))
+        builder.add_soc(a_soc, b_soc)
 
         builder.add_sum_constraint(w_cols)
 
@@ -395,7 +394,7 @@ class FactorModel(Model):
         a_exp = builder.block(k)
         a_exp[:, w_cols] = -exposure
         a_exp[:, y_cols] = np.eye(k)
-        builder.add(a_exp, np.zeros(k), clarabel.ZeroConeT(k))
+        builder.add_zero(a_exp, np.zeros(k))
 
         builder.add_variable_bounds(w_cols, lb_w, ub_w)
         builder.add_variable_bounds(y_cols, lb_y, ub_y)
