@@ -83,16 +83,10 @@ packages = ["src/cvx"]  # Only include the cvx package in the wheel
 # let mypy's exit status win, so a ty failure could pass.
 typechecker = "both"
 
-# was: RHIZA_CHECKS_VERSION ?= 0.2.1, consumed as `uv run --with 'pytest-rhiza==0.2.1'`
-#      (.rhiza/make.d/quality.mk:115 and :160)
-# rhiza-task default: "pytest-rhiza @ git+https://github.com/Jebel-Quant/pytest-rhiza@v0.2.0"
-# Missing, this is a downgrade rather than a no-op: the gates ran 0.2.1's assertions and the
-# default points at v0.2.0. Kept as the PyPI pin the make layer actually used -- 0.2.0 is not
-# on PyPI, which is why the default reaches for git. Moving to 0.2.2 is an upgrade decision,
-# deliberately not taken as part of this migration.
-# 0.6.0 is the first release whose test_pyproject tolerates a VCS-derived
-# [project].version; 0.2.1 asserted a written one and fails on it.
-pytest_rhiza = "pytest-rhiza==0.6.0"
+# rhiza-task default: 90
+# The suite covers every line, so the gate holds it there. At the default, coverage could
+# fall by ten points without failing.
+coverage_fail_under = 100
 
 # was: MARIMO_FOLDER unset, so the make layer inherited "docs/notebooks"
 #      (marimo.mk); rhiza-task default: "docs/notebooks"
@@ -124,7 +118,6 @@ license_ignore_packages = ["scipy"]
 # so naming it here would only add a second place to drift:
 #   source_folder = "src"                       (.rhiza/.env, rhiza.mk:103)
 #   tests_folder = "tests"                      (python.mk:60)
-#   coverage_fail_under = 90                    (python.mk:64; no [tool.coverage.report] to outrank)
 #   license_fail_on = "GPL;LGPL;AGPL"           (python.mk:39)
 #   uv_sync_args = "--all-extras --all-groups"  (python.mk:28)
 #   book_output = "_book", zensical_version = ">=0.0.36"  (book.mk:13, :16)
