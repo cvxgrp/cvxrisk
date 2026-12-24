@@ -1,7 +1,7 @@
 # /// script
 # dependencies = [
 #     "marimo==0.18.4",
-#     "polars",
+#     "polars>=2.0.0",
 #     "jquantstats",
 #     "cvxrisk"
 # ]
