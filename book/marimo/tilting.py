@@ -2,7 +2,7 @@
 # dependencies = [
 #     "marimo==0.18.4",
 #     "numpy",
-#     "polars",
+#     "polars>=2.0.0",
 #     "cvx-linalg",
 #     "cvxrisk"
 # ]
