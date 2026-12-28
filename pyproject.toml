@@ -36,7 +36,7 @@ Repository = "https://github.com/cvxgrp/cvxrisk"
 [dependency-groups]
 # Development dependencies for testing, linting, and documentation
 dev = [
-    "jquantstats>=0.8.2",  # Portfolio performance analysis and reporting
+    "jquantstats>=0.14.0",  # Portfolio performance analysis and reporting
     "marimo>=0.23.6",      # Interactive notebook environment
     "polars>=2.0.0",       # Fast DataFrame library (alternative to pandas)
     "plotly>=6.5",
