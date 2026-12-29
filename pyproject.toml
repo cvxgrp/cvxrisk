@@ -74,6 +74,8 @@ packages = ["src/cvx"]  # Only include the cvx package in the wheel
 # defaults belong below; the ones that match are recorded as comments, with the reason, so
 # the next person does not re-add them.
 [tool.rhiza-task]
+# rhiza-task still defaults to 0.7.2; drop this pin once its default has caught up.
+pytest-rhiza = "pytest-rhiza==0.9.0"
 
 # was: TYPECHECKER ?= both        (.rhiza/make.d/python.mk:71)
 # rhiza-task default: "ty"
