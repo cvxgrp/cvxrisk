@@ -39,6 +39,7 @@ import numpy as np
 from cvx.linalg import cholesky, norm
 
 from cvx.core import Bounds, ConeProgramBuilder, Model, Parameter, Variable
+from cvx.risk._checks import require_symmetric
 
 
 @dataclass
@@ -171,13 +172,14 @@ class SampleCovariance(Model):
 
         Args:
             **kwargs: Keyword arguments containing:
-                - cov: Covariance matrix (numpy.ndarray). Must be positive definite.
+                - cov: Covariance matrix (numpy.ndarray). Must be symmetric
+                  and positive definite.
                 - lower_assets: Array of lower bounds for asset weights.
                 - upper_assets: Array of upper bounds for asset weights.
 
         Raises:
-            ValueError: If ``cov`` is missing, not square, or larger than the
-                model capacity ``num``, or if the bounds do not have one entry
+            ValueError: If ``cov`` is missing, not square, not symmetric, or
+                larger than the model capacity ``num``, or if the bounds do not have one entry
                 per asset in ``cov``. The model is left unchanged.
 
         Example:
@@ -208,6 +210,7 @@ class SampleCovariance(Model):
         if cov.shape[0] > self.num:
             msg = f"Too many assets: cov is {cov.shape[0]}x{cov.shape[0]} but the model capacity is num={self.num}"
             raise ValueError(msg)
+        require_symmetric(cov)
         num_assets = cov.shape[0]
         self.bounds.check(num_assets, **kwargs)
 

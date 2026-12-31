@@ -340,6 +340,18 @@ def _state(model):
         ),
         (_factor_case, {"lower_factors": -np.ones(2)}, "has length 2 but the risk data has 1 factors"),
         (_factor_case, {"cov": np.zeros((1, 1)), "idiosyncratic_risk": 5 * np.ones(2)}, "positive definite"),
+        (_sample_case, {"cov": np.array([[1.0, 0.9], [0.0, 4.0]])}, "must be symmetric"),
+        (_sample_case, {"cov": 1e-6 * np.array([[1.0, 0.0], [0.9, 4.0]])}, "must be symmetric"),
+        (
+            _factor_case,
+            {
+                "exposure": np.ones((2, 2)),
+                "cov": np.array([[1.0, 0.9], [0.0, 4.0]]),
+                "lower_factors": -np.ones(2),
+                "upper_factors": np.ones(2),
+            },
+            "must be symmetric",
+        ),
     ],
 )
 def test_rejected_update_leaves_model_unchanged(case, change, error):
@@ -353,3 +365,12 @@ def test_rejected_update_leaves_model_unchanged(case, change, error):
 
     for old, new in zip(before, _state(model), strict=True):
         np.testing.assert_array_equal(old, new)
+
+
+def test_rounding_asymmetry_is_accepted():
+    """A covariance that is symmetric only up to rounding must still be accepted."""
+    model, data = _sample_case()
+    cov = np.array([[1.0, 0.3], [0.3 + 1e-9, 1.0]])
+    model.update(**{**data, "cov": cov})
+
+    assert model.estimate(np.array([0.5, 0.5, 0.0, 0.0])) == pytest.approx(np.sqrt(0.65))
