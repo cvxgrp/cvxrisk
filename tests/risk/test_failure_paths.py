@@ -219,6 +219,18 @@ def test_cvar_empty_tail_rejected():
         CVar(alpha=0.99, n=50, m=3)
 
 
+@pytest.mark.parametrize("alpha", [-1.0, 1.0, 1.5, np.nan])
+def test_cvar_alpha_out_of_range_rejected(alpha):
+    """An alpha outside [0, 1) has no tail, or one larger than the data."""
+    with pytest.raises(ValueError, match="alpha must be at least 0 and less than 1"):
+        CVar(alpha=alpha, n=10, m=2)
+
+
+def test_cvar_zero_alpha_uses_every_scenario():
+    """The lower end of the range is valid: the risk is the mean loss."""
+    assert CVar(alpha=0.0, n=10, m=2).k == 10
+
+
 def test_resolve_after_infeasible_recovers():
     """After an infeasible solve, fixing the bounds and re-solving must succeed."""
     n = 3

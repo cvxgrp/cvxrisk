@@ -143,7 +143,8 @@ class CVar(Model):
         in floating point, which would otherwise truncate down to ``0``).
 
         Raises:
-            ValueError: If a configured model (``n > 0``) yields an empty tail
+            ValueError: If ``alpha`` is not at least 0 and less than 1, or if a
+                configured model (``n > 0``) yields an empty tail
                 (``k == 0``) — e.g. ``alpha=0.99`` with ``n=50``. An empty tail
                 makes the risk undefined (``estimate`` returns ``nan`` and the
                 solver objective divides by zero), so the degenerate model is
@@ -174,6 +175,9 @@ class CVar(Model):
             ValueError: alpha=0.99 with n=50 yields an empty CVaR tail (k=0); increase n or lower alpha
 
         """
+        if not 0 <= self.alpha < 1:
+            msg = f"alpha must be at least 0 and less than 1, got {self.alpha}"
+            raise ValueError(msg)
         self.k = int(np.floor(round(self.n * (1 - self.alpha), 9)))
         if self.n > 0 and self.k < 1:
             msg = f"alpha={self.alpha} with n={self.n} yields an empty CVaR tail (k=0); increase n or lower alpha"
