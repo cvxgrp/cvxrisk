@@ -36,3 +36,30 @@ def require_symmetric(cov: np.ndarray) -> None:
     if np.any(np.abs(cov - cov.T) > _SYMMETRY_TOLERANCE * np.abs(cov).max(initial=0.0)):
         msg = "cov must be symmetric"
         raise ValueError(msg)
+
+
+def require_finite(**arrays: np.ndarray) -> None:
+    """Reject risk data containing NaN or infinite entries.
+
+    The norm used to estimate risk counts such entries as zero, so the model
+    would report too little risk.
+
+    Args:
+        **arrays: The arrays to check, by the name to report.
+
+    Raises:
+        ValueError: If an array contains an entry that is not finite.
+
+    Example:
+        >>> import numpy as np
+        >>> from cvx.risk._checks import require_finite
+        >>> require_finite(returns=np.array([[0.1, np.nan]]))
+        Traceback (most recent call last):
+        ...
+        ValueError: returns must not contain NaN or infinite entries
+
+    """
+    for name, values in arrays.items():
+        if not np.all(np.isfinite(values)):
+            msg = f"{name} must not contain NaN or infinite entries"
+            raise ValueError(msg)

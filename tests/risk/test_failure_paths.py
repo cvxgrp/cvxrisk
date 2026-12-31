@@ -340,6 +340,10 @@ def _state(model):
         ),
         (_factor_case, {"lower_factors": -np.ones(2)}, "has length 2 but the risk data has 1 factors"),
         (_factor_case, {"cov": np.zeros((1, 1)), "idiosyncratic_risk": 5 * np.ones(2)}, "positive definite"),
+        (_factor_case, {"exposure": np.array([[np.nan, 1.0]])}, "exposure must not contain NaN"),
+        (_factor_case, {"idiosyncratic_risk": np.array([1.0, np.nan])}, "idiosyncratic_risk must not contain NaN"),
+        (_factor_case, {"idiosyncratic_risk": np.array([1.0, np.inf])}, "idiosyncratic_risk must not contain NaN"),
+        (_cvar_case, {"returns": np.full((50, 2), np.nan)}, "returns must not contain NaN"),
         (_sample_case, {"cov": np.array([[1.0, 0.9], [0.0, 4.0]])}, "must be symmetric"),
         (_sample_case, {"cov": 1e-6 * np.array([[1.0, 0.0], [0.9, 4.0]])}, "must be symmetric"),
         (

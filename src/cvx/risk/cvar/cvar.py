@@ -43,6 +43,7 @@ import numpy as np
 from scipy import sparse
 
 from cvx.core import Bounds, ConeProgramBuilder, Model, Parameter, Variable
+from cvx.risk._checks import require_finite
 
 
 @dataclass
@@ -232,7 +233,8 @@ class CVar(Model):
 
         Raises:
             ValueError: If ``returns`` is missing, has the wrong number of
-                scenarios, or more columns than the model capacity ``m``, or if
+                scenarios, more columns than the model capacity ``m``, or NaN or
+                infinite entries, or if
                 the bounds do not have one entry per column of ``returns``.
                 The model is left unchanged.
 
@@ -265,6 +267,7 @@ class CVar(Model):
         if returns.shape[1] > self.m:
             msg = f"Too many assets: returns has {returns.shape[1]} columns but the model capacity is m={self.m}"
             raise ValueError(msg)
+        require_finite(returns=returns)
         num_assets = returns.shape[1]
         self.bounds.check(num_assets, **kwargs)
 
