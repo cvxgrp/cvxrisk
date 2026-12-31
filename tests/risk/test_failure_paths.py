@@ -195,11 +195,17 @@ def test_solve_minrisk_dimension_mismatch():
     with pytest.raises(ValueError, match="capacity is assets=3"):
         problem.solve()
 
+    for k in (1, 3):
+        problem = minrisk_problem(factor, Variable(3), y=Variable(k))
+        with pytest.raises(ValueError, match="capacity is k=2"):
+            problem.solve()
+
     cvar = CVar(alpha=0.9, n=10, m=3)
     cvar.update(returns=np.zeros((10, 3)), lower_assets=np.zeros(3), upper_assets=np.ones(3))
-    problem = minrisk_problem(cvar, Variable(4))
-    with pytest.raises(ValueError, match="capacity is m=3"):
-        problem.solve()
+    for n in (2, 4):
+        problem = minrisk_problem(cvar, Variable(n))
+        with pytest.raises(ValueError, match="capacity is m=3"):
+            problem.solve()
 
 
 def test_cvar_empty_tail_rejected():

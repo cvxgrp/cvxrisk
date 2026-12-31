@@ -357,7 +357,8 @@ class FactorModel(Model):
 
         Raises:
             ValueError: If the weights dimension does not match the model
-                capacity ``assets``.
+                capacity ``assets``, or the dimension of ``y_var`` does not
+                match ``k``.
 
         """
         n = weights.n
@@ -365,6 +366,9 @@ class FactorModel(Model):
             msg = f"weights has dimension {n} but the model capacity is assets={self.assets}"
             raise ValueError(msg)
         k = self.k
+        if y_var is not None and y_var.n != k:
+            msg = f"y has dimension {y_var.n} but the model capacity is k={k}"
+            raise ValueError(msg)
 
         chol = self.parameter["chol"].value
         exposure = self.parameter["exposure"].value
