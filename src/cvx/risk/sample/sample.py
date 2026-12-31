@@ -39,7 +39,7 @@ import numpy as np
 from cvx.linalg import cholesky, norm
 
 from cvx.core import Bounds, ConeProgramBuilder, Model, Parameter, Variable
-from cvx.risk._checks import require_symmetric
+from cvx.risk._checks import require_finite, require_symmetric
 
 
 @dataclass
@@ -146,6 +146,9 @@ class SampleCovariance(Model):
         Returns:
             Float representing the portfolio risk (standard deviation).
 
+        Raises:
+            ValueError: If the weights contain NaN or infinite entries.
+
         Example:
             >>> import numpy as np
             >>> from cvx.risk.sample import SampleCovariance
@@ -161,7 +164,10 @@ class SampleCovariance(Model):
             True
 
         """
-        return norm(self.parameter["chol"].value @ np.asarray(weights))
+        w = np.asarray(weights)
+        require_finite(weights=w)
+
+        return norm(self.parameter["chol"].value @ w)
 
     def update(self, **kwargs: Any) -> None:
         """Update the Cholesky decomposition parameter and bounds.
