@@ -208,6 +208,9 @@ class FactorModel(Model):
         Returns:
             Float representing the total portfolio risk.
 
+        Raises:
+            ValueError: If the weights or ``y`` contain NaN or infinite entries.
+
         Example:
             >>> import numpy as np
             >>> from cvx.risk.factor import FactorModel
@@ -228,7 +231,9 @@ class FactorModel(Model):
 
         """
         w = np.asarray(weights)
+        require_finite(weights=w)
         y = np.asarray(kwargs.get("y", self.parameter["exposure"].value @ w))
+        require_finite(y=y)
 
         var_systematic = norm(self.parameter["chol"].value @ y)
         var_residual = norm(self.parameter["idiosyncratic_risk"].value * w)

@@ -39,7 +39,7 @@ def require_symmetric(cov: np.ndarray) -> None:
 
 
 def require_finite(**arrays: np.ndarray) -> None:
-    """Reject risk data containing NaN or infinite entries.
+    """Reject risk data or weights containing NaN or infinite entries.
 
     The norm used to estimate risk counts such entries as zero, so the model
     would report too little risk.

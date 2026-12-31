@@ -200,6 +200,9 @@ class CVar(Model):
         Returns:
             Float representing the CVaR (expected tail loss).
 
+        Raises:
+            ValueError: If the weights contain NaN or infinite entries.
+
         Example:
             >>> import numpy as np
             >>> from cvx.risk.cvar import CVar
@@ -217,7 +220,10 @@ class CVar(Model):
             True
 
         """
-        portfolio_returns = self.parameter["R"].value @ np.asarray(weights)
+        w = np.asarray(weights)
+        require_finite(weights=w)
+
+        portfolio_returns = self.parameter["R"].value @ w
         sorted_returns = np.sort(portfolio_returns)
         # Take the k smallest (worst) returns and average them
         return float(-np.mean(sorted_returns[: self.k]))

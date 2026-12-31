@@ -390,3 +390,23 @@ def test_rounding_asymmetry_is_accepted():
     model.update(**{**data, "cov": cov})
 
     assert model.estimate(np.array([0.5, 0.5, 0.0, 0.0])) == pytest.approx(np.sqrt(0.65))
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+@pytest.mark.parametrize("case", [_sample_case, _cvar_case, _factor_case])
+def test_estimate_rejects_weights_that_are_not_finite(case, bad):
+    """The norm counts such weights as zero, so the risk would come out too low."""
+    model, data = case()
+    model.update(**data)
+
+    with pytest.raises(ValueError, match="weights must not contain NaN"):
+        model.estimate(np.array([bad, 1.0, 0.0, 0.0]))
+
+
+def test_factor_estimate_rejects_y_that_is_not_finite():
+    """Factor exposures passed as y get the same check as the weights."""
+    model, data = _factor_case()
+    model.update(**data)
+
+    with pytest.raises(ValueError, match="y must not contain NaN"):
+        model.estimate(np.array([0.5, 0.5, 0.0, 0.0]), y=np.array([np.nan, 0.0]))
