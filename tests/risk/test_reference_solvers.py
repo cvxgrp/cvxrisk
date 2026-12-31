@@ -105,34 +105,38 @@ def test_sample_minrisk_with_extra_constraints_matches_slsqp(seed):
     assert np.isclose(problem.value, expected, rtol=1e-5, atol=1e-7)
 
 
+@pytest.mark.parametrize("use_base", [False, True])
 @pytest.mark.parametrize("seed", range(5))
-def test_cvar_minrisk_matches_linprog(seed):
+def test_cvar_minrisk_matches_linprog(seed, use_base):
     """The Clarabel CVaR solution must match scipy's HiGHS on the Rockafellar-Uryasev LP."""
     n_scenarios, m, alpha = 40, 6, 0.9
     rng = np.random.default_rng(seed)
     returns = rng.standard_normal((n_scenarios, m)) * 0.02
 
+    # The base is out of reach of the upper bounds, so the optimal risk is not zero.
+    base = np.array([0.7, 0.3, 0.0, 0.0, 0.0, 0.0]) if use_base else np.zeros(m)
+
     model = CVar(alpha=alpha, n=n_scenarios, m=m)
-    model.update(returns=returns, lower_assets=np.zeros(m), upper_assets=np.ones(m))
+    model.update(returns=returns, lower_assets=np.zeros(m), upper_assets=np.full(m, 0.5))
     weights = Variable(m)
-    problem = minrisk_problem(model, weights)
+    problem = minrisk_problem(model, weights, base=base)
     problem.solve()
 
     assert "Solved" in problem.status
 
     # Reference LP over x = [w, gamma, u]: min gamma + sum(u)/k
-    # s.t. -R w - gamma - u <= 0, sum(w) = 1, 0 <= w <= 1, u >= 0.
+    # s.t. -R (w - base) - gamma - u <= 0, sum(w) = 1, 0 <= w <= 0.5, u >= 0.
     k = model.k
     c = np.concatenate([np.zeros(m), [1.0], np.full(n_scenarios, 1.0 / k)])
     a_ub = np.hstack([-returns, -np.ones((n_scenarios, 1)), -np.eye(n_scenarios)])
     a_eq = np.concatenate([np.ones(m), [0.0], np.zeros(n_scenarios)]).reshape(1, -1)
-    bounds = [(0.0, 1.0)] * m + [(None, None)] + [(0.0, None)] * n_scenarios
-    reference = linprog(c, A_ub=a_ub, b_ub=np.zeros(n_scenarios), A_eq=a_eq, b_eq=[1.0], bounds=bounds)
+    bounds = [(0.0, 0.5)] * m + [(None, None)] + [(0.0, None)] * n_scenarios
+    reference = linprog(c, A_ub=a_ub, b_ub=-returns @ base, A_eq=a_eq, b_eq=[1.0], bounds=bounds)
     assert reference.success, reference.message
 
     assert np.isclose(problem.value, reference.fun, rtol=1e-6, atol=1e-8)
     # The optimal weights must achieve the optimal CVaR (solutions may be non-unique).
-    assert np.isclose(model.estimate(np.array(weights.value)), reference.fun, rtol=1e-5, atol=1e-6)
+    assert np.isclose(model.estimate(np.array(weights.value) - base), reference.fun, rtol=1e-5, atol=1e-6)
 
 
 @pytest.mark.parametrize("seed", range(3))
