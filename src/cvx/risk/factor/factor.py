@@ -48,6 +48,7 @@ from cvx.linalg import cholesky, norm
 from scipy import sparse
 
 from cvx.core import Bounds, ConeProgramBuilder, Model, Parameter, Variable
+from cvx.risk._checks import require_symmetric
 
 
 @dataclass
@@ -297,7 +298,8 @@ class FactorModel(Model):
             **kwargs: Keyword arguments containing:
                 - exposure: Factor exposure matrix (k x assets).
                 - idiosyncratic_risk: Vector of idiosyncratic risks.
-                - cov: Factor covariance matrix.
+                - cov: Factor covariance matrix. Must be symmetric and
+                  positive definite.
                 - lower_assets: Array of lower bounds for asset weights.
                 - upper_assets: Array of upper bounds for asset weights.
                 - lower_factors: Array of lower bounds for factor exposures.
@@ -305,7 +307,8 @@ class FactorModel(Model):
 
         Raises:
             ValueError: If a required argument is missing, the number of
-                factors or assets exceeds the maximum, or the shapes of
+                factors or assets exceeds the maximum, ``cov`` is not
+                symmetric, or the shapes of
                 ``cov``, ``idiosyncratic_risk`` and the bounds are inconsistent
                 with ``exposure``. The model is left unchanged.
 
@@ -327,6 +330,7 @@ class FactorModel(Model):
         """
         exposure, cov, idiosyncratic_risk = self._require_inputs(kwargs)
         num_factors, num_assets = self._validate_shapes(exposure, cov, idiosyncratic_risk)
+        require_symmetric(cov)
 
         self.bounds_assets.check(num_assets, **kwargs)
         self.bounds_factors.check(num_factors, **kwargs)
