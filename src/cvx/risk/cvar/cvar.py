@@ -283,19 +283,18 @@ class CVar(Model):
         """Build and solve the Clarabel LP for this model.
 
         Raises:
-            ValueError: If the weights dimension exceeds the model capacity ``m``.
+            ValueError: If the weights dimension does not match the model
+                capacity ``m``.
 
         """
         n = weights.n
-        if n > self.m:
+        if n != self.m:
             msg = f"weights has dimension {n} but the model capacity is m={self.m}"
             raise ValueError(msg)
         T = self.n  # noqa: N806
         k = self.k
         R = self.parameter["R"].value  # noqa: N806
         lb_w, ub_w = self.bounds.get_bounds()
-
-        R_n = R[:, :n]  # noqa: N806
 
         # Variables: x = [w, gamma, u] (Rockafellar-Uryasev formulation)
         # with gamma the VaR level and u the scenario excess losses.
@@ -308,10 +307,10 @@ class CVar(Model):
         # Built directly in sparse form: dense (T x n_vars) blocks would be
         # O(T^2) memory for what is mostly an identity over the u variables.
         a_cvar = sparse.hstack(
-            [sparse.csr_matrix(-R_n), sparse.csr_matrix(-np.ones((T, 1))), -sparse.identity(T, format="csr")],
+            [sparse.csr_matrix(-R), sparse.csr_matrix(-np.ones((T, 1))), -sparse.identity(T, format="csr")],
             format="csr",
         )
-        builder.add_nonneg(a_cvar, R_n @ base)
+        builder.add_nonneg(a_cvar, R @ base)
 
         # u >= 0
         a_u = sparse.hstack(
@@ -321,7 +320,7 @@ class CVar(Model):
         builder.add_nonneg(a_u, np.zeros(T))
 
         builder.add_sum_constraint(w_cols)
-        builder.add_variable_bounds(w_cols, lb_w[:n], ub_w[:n])
+        builder.add_variable_bounds(w_cols, lb_w, ub_w)
         builder.add_linear_constraints(extra_constraints, w_cols)
 
         q = np.zeros(builder.n_vars)
