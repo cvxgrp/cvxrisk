@@ -48,7 +48,7 @@ from cvx.linalg import cholesky, norm
 from scipy import sparse
 
 from cvx.core import Bounds, ConeProgramBuilder, Model, Parameter, Variable
-from cvx.risk._checks import require_symmetric
+from cvx.risk._checks import require_finite, require_symmetric
 
 
 @dataclass
@@ -308,7 +308,8 @@ class FactorModel(Model):
         Raises:
             ValueError: If a required argument is missing, the number of
                 factors or assets exceeds the maximum, ``cov`` is not
-                symmetric, or the shapes of
+                symmetric, ``exposure`` or ``idiosyncratic_risk`` contains NaN
+                or infinite entries, or the shapes of
                 ``cov``, ``idiosyncratic_risk`` and the bounds are inconsistent
                 with ``exposure``. The model is left unchanged.
 
@@ -331,6 +332,7 @@ class FactorModel(Model):
         exposure, cov, idiosyncratic_risk = self._require_inputs(kwargs)
         num_factors, num_assets = self._validate_shapes(exposure, cov, idiosyncratic_risk)
         require_symmetric(cov)
+        require_finite(exposure=exposure, idiosyncratic_risk=idiosyncratic_risk)
 
         self.bounds_assets.check(num_assets, **kwargs)
         self.bounds_factors.check(num_factors, **kwargs)
