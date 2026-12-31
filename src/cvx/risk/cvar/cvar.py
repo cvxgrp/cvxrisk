@@ -317,7 +317,7 @@ class CVar(Model):
             [sparse.csr_matrix(-R), sparse.csr_matrix(-np.ones((T, 1))), -sparse.identity(T, format="csr")],
             format="csr",
         )
-        builder.add_nonneg(a_cvar, R @ base)
+        builder.add_nonneg(a_cvar, -R @ base)
 
         # u >= 0
         a_u = sparse.hstack(
