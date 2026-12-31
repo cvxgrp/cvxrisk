@@ -4,7 +4,7 @@ We welcome all contributions — you don't need to be an expert to help out.
 
 The full contributing guide, including development setup, coding style,
 testing instructions, and the pull-request checklist, lives in
-[.rhiza/CONTRIBUTING.md](.rhiza/CONTRIBUTING.md).
+[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 Quick start:
 
