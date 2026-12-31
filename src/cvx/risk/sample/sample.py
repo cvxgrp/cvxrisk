@@ -177,7 +177,8 @@ class SampleCovariance(Model):
 
         Raises:
             ValueError: If ``cov`` is missing, not square, or larger than the
-                model capacity ``num``.
+                model capacity ``num``, or if the bounds do not have one entry
+                per asset in ``cov``. The model is left unchanged.
 
         Example:
             >>> import numpy as np
@@ -208,6 +209,7 @@ class SampleCovariance(Model):
             msg = f"Too many assets: cov is {cov.shape[0]}x{cov.shape[0]} but the model capacity is num={self.num}"
             raise ValueError(msg)
         num_assets = cov.shape[0]
+        self.bounds.check(num_assets, **kwargs)
 
         padded_chol = np.zeros((self.num, self.num))
         padded_chol[:num_assets, :num_assets] = cholesky(cov)

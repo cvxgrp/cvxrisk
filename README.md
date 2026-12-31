@@ -19,8 +19,13 @@ them in your optimization problems.
 
 ## 🚀 Installation
 
-Install from source (PyPI releases are currently paused; the package on
-PyPI predates the direct-Clarabel rewrite and has a different API):
+Install the latest release from [PyPI](https://pypi.org/project/cvxrisk/):
+
+```bash
+pip install cvxrisk
+```
+
+To work on the code or experiment with the notebooks, install from source:
 
 ```bash
 git clone https://github.com/cvxgrp/cvxrisk.git
@@ -100,13 +105,13 @@ import numpy as np
 from cvx.risk.factor import FactorModel
 from cvx.linalg import pca
 
-# Create some sample returns data
+# Create some sample returns data (deterministic using a fixed seed for reproducibility)
+np.random.seed(0)
 a = 100
 m = 25
 returns = np.random.randn(a, m)
 
-# Compute principal components (deterministic using a fixed seed for reproducibility)
-np.random.seed(0)
+# Compute principal components
 factors = pca(returns, n_components=10)
 
 # Create and update the factor model
