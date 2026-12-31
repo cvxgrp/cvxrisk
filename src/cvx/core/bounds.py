@@ -167,6 +167,51 @@ class Bounds(Model):
             array([0. , 0.1, 0.2])
 
         """
+        for key, values in self._padded(**kwargs).items():
+            self.parameter[key].value = values
+
+    def check(self, num: int, **kwargs: Any) -> None:
+        """Check that the bounds in ``kwargs`` are valid and describe ``num`` entries.
+
+        Nothing is written. Risk models call this before they update any of
+        their parameters. Data for fewer assets than the bounds cover would
+        leave the extra assets riskless but investable, and the solver would
+        put the whole portfolio there.
+
+        Args:
+            num: Number of entries (assets or factors) in the risk data.
+            **kwargs: Must contain ``lower_{name}`` and ``upper_{name}`` keys.
+
+        Raises:
+            ValueError: If a required key is missing, or an array is longer
+                than ``m`` or does not have length ``num``.
+
+        Example:
+            >>> import numpy as np
+            >>> from cvx.core.bounds import Bounds
+            >>> bounds = Bounds(m=4, name="assets")
+            >>> bounds.check(2, lower_assets=np.zeros(2), upper_assets=np.ones(2))
+            >>> bounds.check(2, lower_assets=np.zeros(4), upper_assets=np.ones(4))
+            Traceback (most recent call last):
+            ...
+            ValueError: 'lower_assets' has length 4 but the risk data has 2 assets
+
+        """
+        for key in self._padded(**kwargs):
+            length = len(kwargs[key])
+            if length != num:
+                msg = f"'{key}' has length {length} but the risk data has {num} {self.name}"
+                raise ValueError(msg)
+
+    def _padded(self, **kwargs: Any) -> dict[str, np.ndarray]:
+        """Return both bounds from ``kwargs``, zero-padded to length ``m``.
+
+        Raises:
+            ValueError: If a required key is missing or an array is longer
+                than ``m``.
+
+        """
+        padded = {}
         for key in (self._f("lower"), self._f("upper")):
             if key not in kwargs:
                 msg = f"update() requires a '{key}' argument"
@@ -177,7 +222,8 @@ class Bounds(Model):
                 raise ValueError(msg)
             arr = np.zeros(self.m)
             arr[: len(values)] = values
-            self.parameter[key].value = arr
+            padded[key] = arr
+        return padded
 
     def get_bounds(self) -> tuple[np.ndarray, np.ndarray]:
         """Return ``(lower, upper)`` bound arrays of length ``m``.

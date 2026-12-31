@@ -232,8 +232,8 @@ def test_dynamic_exposure() -> None:
         exposure=np.array([[1.0, 2.0]]),
         idiosyncratic_risk=np.array([1.0, 1.0]),
         cov=np.array([[1.0]]),
-        lower_assets=np.array([0.0]),
-        upper_assets=np.array([1.0]),
+        lower_assets=np.zeros(2),
+        upper_assets=np.ones(2),
         lower_factors=np.array([0.0]),
         upper_factors=np.array([1.0]),
     )

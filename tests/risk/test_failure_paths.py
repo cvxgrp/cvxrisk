@@ -276,3 +276,74 @@ def test_factor_exposure_rejected_without_factors(model):
     """``y`` must raise for a model that would leave it empty."""
     with pytest.raises(TypeError, match=f"y requires a risk model with factor exposures.*got {type(model).__name__}"):
         minrisk_problem(model, Variable(3), y=Variable(2))
+
+
+def _sample_case():
+    """Return a SampleCovariance for 4 assets and valid data for 2 of them."""
+    return SampleCovariance(num=4), {
+        "cov": np.eye(2),
+        "lower_assets": np.zeros(2),
+        "upper_assets": np.ones(2),
+    }
+
+
+def _cvar_case():
+    """Return a CVar model for 4 assets and valid data for 2 of them."""
+    return CVar(alpha=0.9, n=50, m=4), {
+        "returns": np.random.default_rng(0).standard_normal((50, 2)),
+        "lower_assets": np.zeros(2),
+        "upper_assets": np.ones(2),
+    }
+
+
+def _factor_case():
+    """Return a FactorModel for 4 assets and 2 factors, and valid data for 2 assets and 1 factor."""
+    return FactorModel(assets=4, k=2), {
+        "exposure": np.ones((1, 2)),
+        "cov": np.eye(1),
+        "idiosyncratic_risk": np.ones(2),
+        "lower_assets": np.zeros(2),
+        "upper_assets": np.ones(2),
+        "lower_factors": -np.ones(1),
+        "upper_factors": np.ones(1),
+    }
+
+
+def _state(model):
+    """Return a copy of every parameter value the model and its bounds hold."""
+    bounds = [getattr(model, name) for name in ("bounds", "bounds_assets", "bounds_factors") if hasattr(model, name)]
+    return [parameter.value.copy() for holder in (model, *bounds) for parameter in holder.parameter.values()]
+
+
+@pytest.mark.parametrize(
+    ("case", "change", "error"),
+    [
+        (
+            _sample_case,
+            {"lower_assets": np.zeros(4), "upper_assets": np.ones(4)},
+            "has length 4 but the risk data has 2",
+        ),
+        (_sample_case, {"upper_assets": np.ones(1)}, "has length 1 but the risk data has 2"),
+        (_sample_case, {"cov": 9 * np.eye(2), "upper_assets": np.ones(5)}, "maximum is 4"),
+        (_cvar_case, {"lower_assets": np.zeros(4), "upper_assets": np.ones(4)}, "has length 4 but the risk data has 2"),
+        (_cvar_case, {"returns": np.ones((50, 2)), "upper_assets": np.ones(5)}, "maximum is 4"),
+        (
+            _factor_case,
+            {"lower_assets": np.zeros(4), "upper_assets": np.ones(4)},
+            "has length 4 but the risk data has 2",
+        ),
+        (_factor_case, {"lower_factors": -np.ones(2)}, "has length 2 but the risk data has 1 factors"),
+        (_factor_case, {"cov": np.zeros((1, 1)), "idiosyncratic_risk": 5 * np.ones(2)}, "positive definite"),
+    ],
+)
+def test_rejected_update_leaves_model_unchanged(case, change, error):
+    """An invalid update must raise and leave every parameter as it was."""
+    model, data = case()
+    model.update(**data)
+    before = _state(model)
+
+    with pytest.raises((ValueError, np.linalg.LinAlgError), match=error):
+        model.update(**{**data, **change})
+
+    for old, new in zip(before, _state(model), strict=True):
+        np.testing.assert_array_equal(old, new)

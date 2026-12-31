@@ -306,8 +306,8 @@ class FactorModel(Model):
         Raises:
             ValueError: If a required argument is missing, the number of
                 factors or assets exceeds the maximum, or the shapes of
-                ``cov`` and ``idiosyncratic_risk`` are inconsistent with
-                ``exposure``.
+                ``cov``, ``idiosyncratic_risk`` and the bounds are inconsistent
+                with ``exposure``. The model is left unchanged.
 
         Example:
             >>> import numpy as np
@@ -328,13 +328,21 @@ class FactorModel(Model):
         exposure, cov, idiosyncratic_risk = self._require_inputs(kwargs)
         num_factors, num_assets = self._validate_shapes(exposure, cov, idiosyncratic_risk)
 
-        self.parameter["exposure"].value = np.zeros((self.k, self.assets))
-        self.parameter["chol"].value = np.zeros((self.k, self.k))
-        self.parameter["idiosyncratic_risk"].value = np.zeros(self.assets)
+        self.bounds_assets.check(num_assets, **kwargs)
+        self.bounds_factors.check(num_factors, **kwargs)
 
-        self.parameter["exposure"].value[:num_factors, :num_assets] = exposure
-        self.parameter["idiosyncratic_risk"].value[:num_assets] = idiosyncratic_risk
-        self.parameter["chol"].value[:num_factors, :num_factors] = cholesky(cov)
+        # Compute everything before the first write, so a rejected update
+        # (e.g. a singular cov) leaves the model unchanged.
+        padded_exposure = np.zeros((self.k, self.assets))
+        padded_exposure[:num_factors, :num_assets] = exposure
+        padded_idiosyncratic_risk = np.zeros(self.assets)
+        padded_idiosyncratic_risk[:num_assets] = idiosyncratic_risk
+        padded_chol = np.zeros((self.k, self.k))
+        padded_chol[:num_factors, :num_factors] = cholesky(cov)
+
+        self.parameter["exposure"].value = padded_exposure
+        self.parameter["idiosyncratic_risk"].value = padded_idiosyncratic_risk
+        self.parameter["chol"].value = padded_chol
         self.bounds_assets.update(**kwargs)
         self.bounds_factors.update(**kwargs)
 

@@ -232,7 +232,9 @@ class CVar(Model):
 
         Raises:
             ValueError: If ``returns`` is missing, has the wrong number of
-                scenarios, or more columns than the model capacity ``m``.
+                scenarios, or more columns than the model capacity ``m``, or if
+                the bounds do not have one entry per column of ``returns``.
+                The model is left unchanged.
 
         Example:
             >>> import numpy as np
@@ -264,6 +266,7 @@ class CVar(Model):
             msg = f"Too many assets: returns has {returns.shape[1]} columns but the model capacity is m={self.m}"
             raise ValueError(msg)
         num_assets = returns.shape[1]
+        self.bounds.check(num_assets, **kwargs)
 
         padded_returns = np.zeros((self.n, self.m))
         padded_returns[:, :num_assets] = returns
