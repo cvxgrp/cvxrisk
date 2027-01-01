@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [1.8.0] - 2027-01-01
+
+### New Features
+- [**breaking**] Support Python 3.15 and drop Python 3.11 (#607)
+
+### Bug Fixes
+- Validate risk model updates before writing (#619)
+- Reject weights and y variables that do not match the model (#620) (#621)
+- Reject covariance matrices that are not symmetric (#622) (#623)
+- Reject NaN and infinite risk data (#624) (#626)
+- Reject a CVar alpha outside the valid range (#625) (#627)
+- Use the right sign for the base in CVaR problems (#628) (#630)
+- Reject NaN and infinite weights in estimate (#629) (#631)
+
+### Dependencies
+- *(deps)* Update jquantstats to 0.14.0 (#610)
+- *(deps)* Bump rhiza-hooks from 2.0.1 to 2.1.0 (#611)
+
+### Maintenance
+- Drop the unused conda recipe workflow and scripts (#605)
+- Drop the unused conda recipe workflow and scripts (#606)
+- Update rhiza to v1.18.0 (#608)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#609)
+- Use pytest-rhiza 0.9.0 for the repository checks (#613)
+- Update rhiza to v1.18.1 (#614)
+- Remove old .rhiza community docs (#615)
+
 ## [1.7.0] - 2026-12-23
 
 ### New Features
